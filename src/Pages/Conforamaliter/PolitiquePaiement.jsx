@@ -121,7 +121,8 @@ export default function PolitiquePaiement() {
           </p>
           <p><strong>Remboursements</strong></p>
           <p>
-            Les conditions de remboursement (éligibilité, procédure, délais) sont détaillées dans notre <a href="/PolitiqueRetoursRemboursements" className="payment-policy-link">politique de retours et remboursements</a> :
+            Les conditions de remboursement (éligibilité, procédure, délais) sont détaillées dans notre{" "}
+            <a href="/PolitiqueLivraison" className="payment-policy-link">page Expédition &amp; retours</a> :
           </p>
           <p>
             Après validation du retour, le remboursement est effectué <strong>sous 5 jours ouvrés</strong> via le moyen de paiement initial.

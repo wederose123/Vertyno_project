@@ -124,16 +124,12 @@ export default function Footer() {
             <div className="footer-column">
               <h4>Information Légales</h4>
               <ul>
-                <li className="li-footer"> <a href={"/MentionLegal"}>Mention Légales</a></li>
-                <li className="li-footer"><a href={"/CGV"}>Condition Générales De Vente</a></li>
+                <li className="li-footer"> <a href={"/MentionLegal"}>Mentions Légales</a></li>
+                <li className="li-footer"><a href={"/CGV"}>Conditions Générales de Vente</a></li>
                 <li className="li-footer"><a href={"/PolitiqueConfidentialite"}>Politique De Confidentialité</a></li>
-                <li className="li-footer"><a href={"/PolitiqueRGPD"}>Politique RGPD</a></li>
-                <li className="li-footer"><a href={"/NePasVendreDonnees"}>NE PAS VENDRE OU PARTAGER MES DONNÉES</a></li>
-                <li className="li-footer"><a href={"/PolitiqueRetoursRemboursements"}>Politique de retours et de remboursements</a></li>
-                <li className="li-footer"><a href={"/PolitiqueLivraison"}>Politique de livraison</a></li>
+                <li className="li-footer"><a href={"/PolitiqueLivraison"}>Expédition &amp; retours</a></li>
                 <li className="li-footer"><a href={"/PolitiquePaiement"}>Politique de paiement</a></li>
                 <li className="li-footer"><a href={"/ConditionsUtilisation"}>Conditions d'utilisation</a></li>
-                <li className="li-footer"><a href={"/ConditionsVentes"}>Conditions de ventes</a></li>
               </ul>
             </div>
           </div>

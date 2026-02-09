@@ -9,6 +9,7 @@ import chronopostLogo from "../../assets/Panier/chronopost-logo.png";
 import visaLogo from "../../assets/Panier/visa.png";
 import klarnaLogo from "../../assets/Panier/klarna.png";
 import mastercardLogo from "../../assets/Panier/mastercard.png";
+import cbLogo from "../../assets/Panier/CB.png";
 
 const currencyFormatter = new Intl.NumberFormat("fr-FR", {
   style: "currency",
@@ -751,7 +752,7 @@ export default function Panier() {
               className={paymentMethod === "card" ? "active" : ""}
               onClick={() => setPaymentMethod("card")}
             >
-              CB
+              <img src={cbLogo} alt="CB" className="payment-logo" />
               <img src={visaLogo} alt="Visa" className="payment-logo" />
               <img src={klarnaLogo} alt="Klarna" className="payment-logo" />
               <img src={mastercardLogo} alt="Mastercard" className="payment-logo" />

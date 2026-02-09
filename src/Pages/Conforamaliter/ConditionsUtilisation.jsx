@@ -151,7 +151,8 @@ export default function ConditionsUtilisation() {
             Une fois la commande expédiée, aucune annulation n'est possible.
           </p>
           <p>
-            Le client devra alors se référer à la <a href="/PolitiqueRetoursRemboursements" className="terms-link">politique de retours et remboursements</a>.
+            Le client devra alors se référer à la{" "}
+            <a href="/PolitiqueLivraison" className="terms-link">page Expédition &amp; retours</a>.
           </p>
         </section>
 
@@ -176,7 +177,8 @@ export default function ConditionsUtilisation() {
             Tout produit ne respectant pas ces conditions pourra faire l'objet d'un <strong>refus de remboursement</strong>.
           </p>
           <p>
-            Les modalités détaillées figurent dans la <a href="/PolitiqueRetoursRemboursements" className="terms-link">politique de retours et remboursements</a>.
+            Les modalités détaillées figurent dans la{" "}
+            <a href="/PolitiqueLivraison" className="terms-link">page Expédition &amp; retours</a>.
           </p>
         </section>
 
