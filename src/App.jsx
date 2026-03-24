@@ -20,6 +20,8 @@ import Panier from "./Pages/Panier/Panier";
 import './App.css';
 import Header from "./Composants/Header/Header";
 import Footer from "./Composants/Footer/Footer";
+// eslint-disable-next-line no-unused-vars
+import CartDrawer from "./Composants/CartDrawer/CartDrawer";
 import { CartProvider } from "./context/CartContext";
 
 
@@ -49,6 +51,7 @@ function App() {
           <Route path="/Panier" element={<Panier />} />
       </Routes>
       <Footer/>
+      <CartDrawer />
     </div>
     </CartProvider>
   );

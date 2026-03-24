@@ -6,6 +6,7 @@ import axios from "axios";
 import ProductComponent from "../../../Composants/Product/ProductComponent";
 import { useFlyToCart } from "../../../hooks/useFlyToCart";
 import { useToast } from "../../../context/ToastContext";
+import { useCartCount } from "../../../context/CartContext";
 import FirstDino from "../../../assets/Pages/Produits/Veilleuses/Dino/FirstDino.png";
 import DinoGirl from "../../../assets/Pages/Produits/Veilleuses/Dino/DinoGirl.png";
 import vertynoLogo from "../../../assets/Pages/Produits/Veilleuses/Dino/vertynoLogo.png";
@@ -56,6 +57,7 @@ export default function DinoLedinosaure() {
   // Hook pour l'animation de vol vers le panier
   const flyToCart = useFlyToCart();
   const { showToast } = useToast();
+  const { openCartDrawer } = useCartCount();
 
   const handleAddToCart = async (buttonRef) => {
     if (!selectedProduct) {
@@ -85,6 +87,7 @@ export default function DinoLedinosaure() {
       });
       console.log("Produit ajouté dans Firestore :", selectedProduct.name);
       showToast("Produit ajouté au panier");
+      openCartDrawer();
     } catch (error) {
       console.error("Erreur lors de l'ajout dans Firestore :", error);
     }

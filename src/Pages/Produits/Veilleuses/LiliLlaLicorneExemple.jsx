@@ -6,6 +6,7 @@ import axios from "axios";
 import ProductComponent from "../../../Composants/Product/ProductComponent";
 import { useFlyToCart } from "../../../hooks/useFlyToCart";
 import { useToast } from "../../../context/ToastContext";
+import { useCartCount } from "../../../context/CartContext";
 import liliProduit from "../../../assets/Produits/lili-produits.jpg";
 
 // 🔹 Fonction pour ajouter l'email à Brevo
@@ -42,6 +43,7 @@ export default function LiliLlaLicorneExemple() {
   
   const flyToCart = useFlyToCart();
   const { showToast } = useToast();
+  const { openCartDrawer } = useCartCount();
 
   const productImages = [
     liliProduit,
@@ -74,6 +76,7 @@ export default function LiliLlaLicorneExemple() {
       });
       console.log("Produit ajouté dans Firestore :", selectedProduct.name);
       showToast("Produit ajouté au panier");
+      openCartDrawer();
     } catch (error) {
       console.error("Erreur lors de l'ajout dans Firestore :", error);
     }

@@ -3,6 +3,8 @@ import { useState } from "react";
 import { db } from "../../Firebase/firebase-config";
 import { collection, addDoc } from "firebase/firestore";
 import axios from "axios";
+import { FaWhatsapp } from "react-icons/fa";
+import { MdEmail } from "react-icons/md";
 
 // 🔹 Fonction pour ajouter le contact dans Brevo
 async function addContactToBrevo(nom, prenom, email, telephone) {
@@ -180,6 +182,22 @@ export default function Contact() {
           <button type="submit">Envoyer</button>
         </div>
       </form>
+
+      <div className="contact-info-section">
+        <h2>Informations de contact</h2>
+        <div className="contact-info-items">
+          <div className="contact-info-item">
+            <MdEmail className="contact-info-icon" />
+            <a href="mailto:contact@vertyno.com">contact@vertyno.com</a>
+          </div>
+          <div className="contact-info-item">
+            <FaWhatsapp className="contact-info-icon whatsapp-icon" />
+            <a href="https://wa.me/33661050571" target="_blank" rel="noopener noreferrer">
+              Nous contacter sur WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

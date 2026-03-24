@@ -17,6 +17,7 @@ import lilisiximg from "../../../assets/Pages/Produits/Veilleuses/Lili/lilisixim
 import ProductComponent from "../../../Composants/Product/ProductComponent";
 import { useFlyToCart } from "../../../hooks/useFlyToCart";
 import { useToast } from "../../../context/ToastContext";
+import { useCartCount } from "../../../context/CartContext";
 
 // 🔹 Fonction pour ajouter l'email à Brevo
 async function addEmailToBrevo(email) {
@@ -58,6 +59,7 @@ export default function LiliLlaLicorne () {
   // Hook pour l'animation de vol vers le panier
   const flyToCart = useFlyToCart();
   const { showToast } = useToast();
+  const { openCartDrawer } = useCartCount();
 
   const handleAddToCart = async (buttonRef) => {
     if (!selectedProduct) {
@@ -87,6 +89,7 @@ export default function LiliLlaLicorne () {
       });
       console.log("Produit ajouté dans Firestore :", selectedProduct.name);
       showToast("Produit ajouté au panier");
+      openCartDrawer();
     } catch (error) {
       console.error("Erreur lors de l'ajout dans Firestore :", error);
     }
@@ -251,11 +254,15 @@ export default function LiliLlaLicorne () {
 
   <div className="order-section">
     <div className="order-content-lili">
-      <h3>Commander</h3>
-      <h2 className="confiteria">Lili la licorne</h2>
+      <h3>
+        Pour votre premier
+        <br />
+        commande de{" "}
+        <span className="confiteria">Lili la licorne</span>
+      </h3>
       <p>
-        Laissez <strong className="conflili" >Lili</strong> illuminer les nuits de votre enfant avec douceur et magie.
-        Renseignez votre adresse e-mail pour recevoir des offres exclusives et être informé des nouveautés !
+        Laissez Lili veiller sur les nuits de votre enfant avec douceur et réconfort.
+        Rejoignez-nous ! Inscrivez-vous avec votre e-mail pour être informé de nos nouveautés, et recevez un code de -10% en cadeau de bienvenue pour votre première commande.
       </p>
       <label htmlFor="email">adresse email :</label>
       <input 
@@ -270,7 +277,7 @@ export default function LiliLlaLicorne () {
         ref={orderButtonRef}
         onClick={handleOrder}
       >
-        Commander
+        Recevoir mon code
       </button>
     </div>
     <img src={lilithreeimg} alt="Veilleuse Lili" className="order-image" />

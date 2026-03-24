@@ -27,7 +27,6 @@
   height: auto;
   z-index: 2;
   position: absolute;
-  top: 15%;
   left: 50%;
   transform: translateX(-50%);
 }
@@ -75,7 +74,6 @@
 @media (max-width: 1024px) {
   .hero-logo {
     width: 280px;
-    top: 18%;
   }
 
   .about-section {
@@ -115,7 +113,6 @@
 
   .hero-logo {
     width: 250px;
-    top: 17%;
   }
 
   .about-section {
@@ -146,10 +143,9 @@
 }
 
 
-@media (max-width: 425px) {
+@media (max-width: 430px) {
   .hero-logo {
-    width: 140px;
-    top: 26%;
+    width: 150px;
   }
 
   .about-section {
@@ -182,8 +178,7 @@
 
 @media (max-width: 375px) {
   .hero-logo {
-    width: 120px;
-    top: 28%;
+    width: 150px;
   }
 
   .about-section {
@@ -214,8 +209,7 @@
 
 @media (max-width: 320px) {
   .hero-logo {
-    width: 100px;
-    top: 30%;
+    width: 135px;
   }
 
   .about-section {

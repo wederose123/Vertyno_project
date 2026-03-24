@@ -141,7 +141,7 @@ export default function Footer() {
               <div className="container-input">
                 <div className="newsletter-input">
                   <input
-                    type="email"
+                    type="email"  
                     placeholder="Votre Mail"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
