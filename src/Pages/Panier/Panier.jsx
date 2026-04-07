@@ -3,7 +3,8 @@ import { collection, onSnapshot, doc, updateDoc, deleteDoc, addDoc, serverTimest
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { useSearchParams } from "react-router-dom";
 import "../../styles/Pages/Panier/Panier.css";
-import { db, app } from "../../Firebase/firebase-config";
+import { db, app, firebaseFunctionsRegion } from "../../Firebase/firebase-config";
+import { useAuth } from "../../context/AuthContext";
 import mondialRelayLogo from "../../assets/Panier/mondial-relay-logo.png";
 import chronopostLogo from "../../assets/Panier/chronopost-logo.png";
 import visaLogo from "../../assets/Panier/visa.png";
@@ -53,6 +54,7 @@ const CartItem = ({ item, onToggle, onQuantityChange, onRemove }) => (
 );
 
 export default function Panier() {
+  const { uid, authReady } = useAuth();
   // Les produits affichés dans le panier
   const [items, setItems] = useState([]);
   const [paymentMethod, setPaymentMethod] = useState("card");
@@ -85,8 +87,7 @@ export default function Panier() {
     email: "",
   });
 
-  // Initialisation de la Cloud Function Stripe
-  const functions = getFunctions(app);
+  const functions = getFunctions(app, firebaseFunctionsRegion);
   const createCheckoutSession = httpsCallable(functions, "createCheckoutSession");
   const getBoxtalMapToken = httpsCallable(functions, "getBoxtalMapToken");
 
@@ -116,18 +117,15 @@ export default function Panier() {
     }
 
     try {
-      // Récupérer un token temporaire via la Cloud Function
-      const result = await getBoxtalMapToken();
+      const result = await getBoxtalMapToken({});
       const tokenData = result.data || {};
       const accessToken =
-        tokenData.accessToken || tokenData.token || tokenData?.access_token;
+        tokenData.accessToken || tokenData.token || tokenData.access_token;
 
       if (!accessToken) {
         console.error("Token Boxtal invalide :", tokenData);
         return;
       }
-
-      console.log("Token Boxtal OK");
 
       // Création de l'instance de carte Boxtal
       const mapInstance =
@@ -154,7 +152,9 @@ export default function Panier() {
 
       setBoxtalMap(mapInstance);
     } catch (err) {
-      console.error("Erreur init Boxtal map :", err);
+      const code = err?.code;
+      const msg = err?.message || String(err);
+      console.error("Erreur init Boxtal map :", { code, message: msg, err });
     }
   }, [boxtalMap, getBoxtalMapToken]);
 
@@ -252,13 +252,16 @@ export default function Panier() {
 
 
   useEffect(() => {
-    // Récupération en temps réel des documents de la collection `panier`
-    const panierRef = collection(db, "panier");
-    const unsubscribe = onSnapshot(panierRef, (snapshot) => {
+    if (!authReady || !uid) {
+      setItems([]);
+      return undefined;
+    }
+
+    const panierQ = query(collection(db, "panier"), where("userId", "==", uid));
+    const unsubscribe = onSnapshot(panierQ, (snapshot) => {
       const fetchedItems = snapshot.docs.map((docSnap) => {
         const data = docSnap.data();
         return {
-          // on stocke aussi l'identifiant Firestore pour pouvoir mettre à jour/supprimer
           id: data.id ?? docSnap.id,
           firestoreId: docSnap.id,
           slug: data.slug,
@@ -266,18 +269,16 @@ export default function Panier() {
           category: data.category,
           price: data.price,
           image: data.image,
-          stripePriceId: data.stripePriceId, // Price ID Stripe pour le checkout
-          quantity: data.quantity ?? 1, // quantité récupérée si elle existe, sinon 1
-          // Récupération de selected depuis Firestore, par défaut true si non défini
-          selected: data.selected ?? true
+          stripePriceId: data.stripePriceId,
+          quantity: data.quantity ?? 1,
+          selected: data.selected ?? true,
         };
       });
       setItems(fetchedItems);
     });
 
-    // Nettoyage de l'écouteur lors du démontage
     return () => unsubscribe();
-  }, []);
+  }, [authReady, uid]);
 
   const handleToggle = (id) => {
     setItems((prev) => {
@@ -457,6 +458,11 @@ export default function Panier() {
       return;
     }
 
+    if (!uid) {
+      setError("Connexion anonyme indisponible. Rechargez la page puis réessayez.");
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
 
@@ -566,6 +572,7 @@ export default function Panier() {
 
       // Préparation des données de la session
       const checkoutSessionData = {
+        firebaseUserId: uid,
         // 🔗 Lien vers le document client
         clientId: clientId,
         // Informations client (conservées pour référence rapide)

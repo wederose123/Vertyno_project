@@ -14,8 +14,12 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { defineSecret } = require("firebase-functions/params");
 const admin = require("firebase-admin");
-const SibApiV3Sdk = require("sib-api-v3-sdk");
 const axios = require("axios");
+
+/** Chargé à la demande pour accélérer l’analyse au déploiement (évite timeout 10s). */
+function requireSibApiV3Sdk() {
+  return require("sib-api-v3-sdk");
+}
 
 // Initialisation de Firebase Admin (si pas déjà fait)
 if (!admin.apps.length) {
@@ -50,6 +54,7 @@ const CONTENT_CATEGORY_CODE = "content:v1:80400"; // Puériculture, jouets, obje
 
 // Initialisation de l'API transactionnelle Brevo
 function getBrevoTransactionalApi() {
+  const SibApiV3Sdk = requireSibApiV3Sdk();
   const brevoClient = SibApiV3Sdk.ApiClient.instance;
   const apiKey = brevoClient.authentications["api-key"];
 
@@ -961,6 +966,21 @@ setGlobalOptions({
   maxInstances: 10,
 });
 
+/** Callable Gen2 (Cloud Run) : invoker public + CORS explicites pour éviter blocages navigateur */
+const httpsCallableDefaults = {
+  region: "us-central1",
+  invoker: "public",
+  cors: [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:5173",
+    "https://vertyno.com",
+    "https://www.vertyno.com",
+    /^https:\/\/[a-z0-9-]+\.web\.app$/,
+    /^https:\/\/[a-z0-9-]+\.firebaseapp\.com$/,
+  ],
+};
+
 /**
  * Fonction pour créer une session Stripe Checkout
  * Reçoit les articles du panier et retourne l'URL de la session Stripe
@@ -975,7 +995,7 @@ setGlobalOptions({
  */
 exports.createCheckoutSession = onCall(
   {
-    // On déclare ici les secrets utilisés par CETTE fonction
+    ...httpsCallableDefaults,
     secrets: [STRIPE_SECRET_KEY, SITE_URL],
   },
   async (request) => {
@@ -1093,6 +1113,7 @@ exports.createCheckoutSession = onCall(
  */
 exports.getBoxtalRelays = onCall(
   {
+    ...httpsCallableDefaults,
     secrets: [BOXTAL_ACCESS_KEY, BOXTAL_SECRET_KEY, BOXTAL_API_BASE_URL],
   },
   async (request) => {
@@ -1206,14 +1227,25 @@ exports.getBoxtalRelays = onCall(
  */
 exports.getBoxtalMapToken = onCall(
   {
+    ...httpsCallableDefaults,
     secrets: [BOXTAL_MAP_ACCESS_KEY, BOXTAL_MAP_SECRET_KEY],
   },
   async (request) => {
+    const startedAt = Date.now();
+    const uid = request.auth?.uid || null;
+
+    logger.info("getBoxtalMapToken: appel reçu", {
+      hasAuth: !!request.auth,
+      uid,
+      authType: request.auth?.token?.firebase?.sign_in_provider || null,
+    });
+
     try {
       const apiKey = BOXTAL_MAP_ACCESS_KEY.value();
       const apiSecret = BOXTAL_MAP_SECRET_KEY.value();
 
       if (!apiKey || !apiSecret) {
+        logger.error("getBoxtalMapToken: secrets MAP absents ou vides");
         throw new functions.https.HttpsError(
           "failed-precondition",
           "Clés Boxtal MAP manquantes"
@@ -1228,20 +1260,57 @@ exports.getBoxtalMapToken = onCall(
             username: apiKey,
             password: apiSecret,
           },
+          timeout: 15000,
         }
       );
 
-      const data = response.data || {};
+      const raw = response.data || {};
+      const accessToken =
+        raw.accessToken ?? raw.access_token ?? raw.token ?? null;
+      const expiresIn = raw.expiresIn ?? raw.expires_in ?? null;
+      const tokenType = raw.tokenType ?? raw.token_type ?? null;
 
-      // On retourne directement l'objet { accessToken, expiresIn, tokenType }
-      return data;
+      const payload = {
+        accessToken,
+        expiresIn,
+        tokenType,
+      };
+
+      logger.info("getBoxtalMapToken: token Boxtal OK", {
+        uid,
+        statusHttp: response.status,
+        hasAccessToken: !!accessToken,
+        expiresIn,
+        tokenType,
+        durationMs: Date.now() - startedAt,
+      });
+
+      if (!accessToken) {
+        logger.error("getBoxtalMapToken: réponse Boxtal sans accessToken", {
+          keys: raw && typeof raw === "object" ? Object.keys(raw) : [],
+        });
+        throw new functions.https.HttpsError(
+          "internal",
+          "Réponse Boxtal invalide : accessToken manquant"
+        );
+      }
+
+      return payload;
     } catch (error) {
-      logger.error("Erreur Boxtal getBoxtalMapToken", {
+      if (error instanceof functions.https.HttpsError) {
+        throw error;
+      }
+
+      logger.error("getBoxtalMapToken: erreur", {
+        uid,
         error: error.message,
         stack: error.stack,
         responseStatus: error.response?.status,
-        // responseData non loggé pour éviter les logs volumineux
-        errorMessage: error.response?.data?.message || error.response?.data?.error || null,
+        errorMessage:
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          null,
+        durationMs: Date.now() - startedAt,
       });
 
       throw new functions.https.HttpsError(
@@ -1816,7 +1885,10 @@ exports.stripeWebhook = onRequest(
         // On utilise les IDs des items dans checkout_sessions pour identifier les items à supprimer
         try {
           const panierRef = db.collection("panier");
-          const panierSnapshot = await panierRef.get();
+          const firebaseUserId = checkoutSessionData.firebaseUserId || null;
+          const panierSnapshot = firebaseUserId
+            ? await panierRef.where("userId", "==", firebaseUserId).get()
+            : await panierRef.get();
 
           if (!panierSnapshot.empty) {
             const itemsToDelete = checkoutSessionData.items || [];
@@ -1825,13 +1897,19 @@ exports.stripeWebhook = onRequest(
             const batch = db.batch();
             let deletedCount = 0;
 
-            // Parcourir tous les items du panier et supprimer ceux qui correspondent aux items commandés
             panierSnapshot.docs.forEach((panierDoc) => {
               const panierData = panierDoc.data();
               const panierItemId = panierData.id || panierDoc.id;
 
-              // Si l'ID de l'item du panier correspond à un item commandé, on le supprime
-              if (itemIdsFromCheckout.has(panierItemId)) {
+              const sameUser =
+                firebaseUserId == null
+                  ? !panierData.userId
+                  : panierData.userId === firebaseUserId;
+
+              if (
+                sameUser &&
+                itemIdsFromCheckout.has(panierItemId)
+              ) {
                 batch.delete(panierDoc.ref);
                 deletedCount++;
               }

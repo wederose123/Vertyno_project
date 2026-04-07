@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
+import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-
 
 const firebaseConfig = {
     apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
@@ -14,5 +14,11 @@ const firebaseConfig = {
 
 
 const app = initializeApp(firebaseConfig);
+
+/** Doit être la même région que le déploiement des onCall (ex. us-central1, europe-west1). */
+export const firebaseFunctionsRegion =
+  process.env.REACT_APP_FIREBASE_FUNCTIONS_REGION || "us-central1";
+
 export const db = getFirestore(app);
-export { app }; // Export de l'app pour utiliser avec getFunctions
+export const auth = getAuth(app);
+export { app };

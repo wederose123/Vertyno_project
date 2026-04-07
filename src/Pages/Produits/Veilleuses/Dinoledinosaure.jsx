@@ -2,6 +2,8 @@ import "../../../styles/Pages/Produits/Veilleuses/dino.css";
 import { useState, useEffect, useRef } from "react";
 import { db } from "../../../Firebase/firebase-config";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { addProductToPanier } from "../../../Firebase/panier";
+import { useAuth } from "../../../context/AuthContext";
 import axios from "axios";
 import ProductComponent from "../../../Composants/Product/ProductComponent";
 import { useFlyToCart } from "../../../hooks/useFlyToCart";
@@ -58,6 +60,7 @@ export default function DinoLedinosaure() {
   const flyToCart = useFlyToCart();
   const { showToast } = useToast();
   const { openCartDrawer } = useCartCount();
+  const { uid } = useAuth();
 
   const handleAddToCart = async (buttonRef) => {
     if (!selectedProduct) {
@@ -75,16 +78,11 @@ export default function DinoLedinosaure() {
 
     // Ajout du produit dans Firestore (l'animation se joue en parallèle)
     try {
-      await addDoc(collection(db, "panier"), {
-        id: selectedProduct.id,
-        slug: selectedProduct.slug,
-        name: selectedProduct.name,
-        category: selectedProduct.category,
-        price: selectedProduct.price,
-        image: selectedProduct.image,
-        stripePriceId: selectedProduct.stripePriceId, // Price ID Stripe pour le checkout
-        createdAt: serverTimestamp()
-      });
+      if (!uid) {
+        showToast("Connexion en cours… Réessayez dans un instant.");
+        return;
+      }
+      await addProductToPanier(selectedProduct, uid);
       console.log("Produit ajouté dans Firestore :", selectedProduct.name);
       showToast("Produit ajouté au panier");
       openCartDrawer();
@@ -131,17 +129,11 @@ export default function DinoLedinosaure() {
     }
 
     try {
-      // 1. Ajout du produit dans le panier
-      await addDoc(collection(db, "panier"), {
-        id: selectedProduct.id,
-        slug: selectedProduct.slug,
-        name: selectedProduct.name,
-        category: selectedProduct.category,
-        price: selectedProduct.price,
-        image: selectedProduct.image,
-        stripePriceId: selectedProduct.stripePriceId, // Price ID Stripe pour le checkout
-        createdAt: serverTimestamp()
-      });
+      if (!uid) {
+        setError("Connexion en cours… Réessayez dans un instant.");
+        return;
+      }
+      await addProductToPanier(selectedProduct, uid);
       console.log("Produit ajouté dans Firestore :", selectedProduct.name);
 
       // 2. Enregistrement de l'email dans la collection newsletter

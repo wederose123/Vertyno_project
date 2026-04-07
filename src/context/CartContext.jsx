@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
-import { collection, onSnapshot } from "firebase/firestore";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "../Firebase/firebase-config";
+import { useAuth } from "./AuthContext";
 
 /**
  * CartContext : Contexte global pour gérer le panier
@@ -10,6 +11,7 @@ import { db } from "../Firebase/firebase-config";
 const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
+  const { uid, authReady } = useAuth();
   const [cartCount, setCartCount] = useState(0);
   const [cartItems, setCartItems] = useState([]);
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
@@ -18,9 +20,15 @@ export function CartProvider({ children }) {
   const closeCartDrawer = useCallback(() => setIsCartDrawerOpen(false), []);
 
   useEffect(() => {
-    const panierRef = collection(db, "panier");
+    if (!authReady || !uid) {
+      setCartCount(0);
+      setCartItems([]);
+      return undefined;
+    }
 
-    const unsubscribe = onSnapshot(panierRef, (snapshot) => {
+    const panierQ = query(collection(db, "panier"), where("userId", "==", uid));
+
+    const unsubscribe = onSnapshot(panierQ, (snapshot) => {
       let total = 0;
       const items = snapshot.docs.map((docSnap) => {
         const data = docSnap.data();
@@ -44,7 +52,7 @@ export function CartProvider({ children }) {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [authReady, uid]);
 
   return (
     <CartContext.Provider

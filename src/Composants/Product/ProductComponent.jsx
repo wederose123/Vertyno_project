@@ -10,7 +10,7 @@ export const productsData = [
     slug: "lililalicorne",
     name: "Lili la licorne",
     category: "Veilleuse",
-    price: 24.9,
+    price: 21.9,
     image: LiliImage,
     stripePriceId: "price_1SYCJMEaVgZDRC7yfIkjc6RY" 
   },
@@ -19,7 +19,7 @@ export const productsData = [
     slug: "louloulechien",
     name: "Loulou le chien",
     category: "Veilleuse",
-    price: 24.9,
+    price: 21.9,
     image: LoulouImage,
     stripePriceId: "price_1SYCKxEaVgZDRC7yybp3gO7D" // ⚠️ À remplacer par le Price ID Stripe depuis votre Dashboard
   },
@@ -28,7 +28,7 @@ export const productsData = [
     slug: "mochilepanda",
     name: "Mochi le panda",
     category: "Veilleuse",
-    price: 24.9,
+    price: 21.9,
     image: MochiImage,
     stripePriceId: "price_1SYCeIEaVgZDRC7y7d1wreG6" // ⚠️ À remplacer par le Price ID Stripe depuis votre Dashboard
   },
@@ -37,7 +37,7 @@ export const productsData = [
     slug: "dinoledinosaure",
     name: "Dino le dinosaure",
     category: "Veilleuse",
-    price: 24.9,
+    price: 21.9,
     image: DinoImage,
     stripePriceId: "price_1SYChSEaVgZDRC7y4HcWO8nH" // ⚠️ À remplacer par le Price ID Stripe depuis votre Dashboard
   }
